@@ -983,7 +983,7 @@
 			voltage-ranges = <0x708 0xce4>;
 			cd-inverted;
 			ingenic,wp-gpios = <0x00>;
-			ingenic,cd-gpios = <0x05 0x1a 0x01 0x00>;
+			ingenic,cd-gpios = <0x05 0x1b 0x01 0x00>;	/* PB27 = GPIO59, stock "SDHCI EXT CD" */
 			ingenic,rst-gpios = <0x00>;
 			mmc-pwrseq = <0x15>;
 		};
@@ -1056,7 +1056,7 @@
 
 	mmc0_pwrseq {
 		compatible = "mmc-pwrseq-simple";
-		reset-gpios = <0x05 0x1d 0x01 0x00>;
+		reset-gpios = <0x05 0x14 0x01 0x00>;	/* PB20 = GPIO52, stock "SDHCI EXT PWR" */
 		linux,phandle = <0x15>;
 		phandle = <0x15>;
 	};

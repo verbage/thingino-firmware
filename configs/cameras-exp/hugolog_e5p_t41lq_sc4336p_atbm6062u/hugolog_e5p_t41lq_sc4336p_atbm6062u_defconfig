@@ -32,7 +32,36 @@ FLASH_SIZE_MB=16
 #           ivdc_mem_line=256 isp_memopt=2; avpu sclka@552M.
 # WLAN power = GPIO 60 active-high (verified on device: AltoBeam enumerates on USB
 # only with 60 high; stock gv-gpio table id14, the special-cased entry).
-# GPIO 71 as audio amp enable is a best guess (stock holds it high at boot;
-# id 19 in the stock table).
+#
+# GPIO map recovered from stock /app/bin/ipc and gv_led_flash: the board
+# reports product type 3, which selects _card_io_init (log line
+# "gv_plat_io_init:3"). Table id -> pin, and the stock code that drives it:
+#   id0  GPIO63 PB31 out, active-high  speaker amp (NS4150B) enable ("Speaker %s")
+#   id1  GPIO62 PB30 in,  active-low   button "Reset"
+#   id3  GPIO49 PB17 out, active-high  IR850 LEDs (on when night)
+#   id4  SADC aux ch0                  light sensor (ls_adc_val), unused here
+#   id5  GPIO84 PC20 out, 300 ms pulse IR-cut, night side
+#   id6  GPIO83 PC19 out, 300 ms pulse IR-cut, day side
+#        (both read "out hi" at rest on stock, so the pair idles high and
+#        pulses low: "83o 84o". Swap to "84o 83o" if day/night are reversed.)
+#   id7  GPIO77 PC13 out, active-high  white status LED (gv_led_flash -l a;
+#                                      confirmed on device, follows the
+#                                      Tuya status-light switch)
+#   id8  PWM1 (PB18 = GPIO50), 1 kHz   white spotlight brightness (confirmed on
+#                                      device: PB18 in func0, duty 0..period)
+#   id10 GPIO78 PC14 out, active-high  indicator LED B: no LED fitted on this
+#                                      board (driven high on device, nothing lit)
+#   id14 GPIO60 PB28 out, forced on    WLAN power
+#   id19 GPIO71 PC7  in,  active-low   button "Front" (not populated on this
+#                                      board; it is an input, not the amp enable)
+# GPIO 50 is only driven as plain GPIO by the stock PTZ variant (_ptz_io_init).
+# Pins owned by stock kernel drivers (stock debugfs labels, confirmed on device):
+#   GPIO15 PA15 "cim"           sensor MCLK pin (pinmuxed clock, not a GPIO)
+#   GPIO18 PA18 "sc4336p_reset" / GPIO19 PA19 "sc4336p_pwdn" = SDK defaults
+#   GPIO52 PB20 "SDHCI EXT PWR" active-low  (stock kernel pdata level 0)
+#   GPIO59 PB27 "SDHCI EXT CD"  active-low  (stock kernel pdata level 0)
+#   GPIO63 PB31 "gpio_spk_en"   codec driver's amp enable
+# The earlier map here had IR-cut as "49 50" (IR LED + white light) and
+# ir850/white on 84/83 (the IR-cut coil pins), which would hold a coil energized.
 # stock also ships atbm613x_wifi_usb.ko (ATBM6132U) as alternate sourcing;
 # this unit runs atbm606x_wifi_usb.ko (verified on device 2026-07-06)
