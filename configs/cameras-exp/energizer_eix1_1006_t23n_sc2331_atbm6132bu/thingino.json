@@ -1,0 +1,12 @@
+{
+  "gpio": {
+    "ir850": 63,
+    "ircut": "58 57",
+    "mmc_cd": 49,
+    "speaker": {
+      "pin": 61,
+      "active_low": true
+    },
+    "white": 59
+  }
+}
